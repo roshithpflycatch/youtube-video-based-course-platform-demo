@@ -1,0 +1,153 @@
+<div
+  #shell
+  class="player"
+  tabindex="-1"
+  role="region"
+  [attr.aria-label]="lessonTitle() ? 'Video player: ' + lessonTitle() : 'Video player'"
+  [class.fullscreen]="isFullscreen()"
+  [class.pseudo]="pseudoFullscreen()"
+  (keydown)="onShellKey($event)"
+>
+  <div class="stage">
+    @if (failure(); as f) {
+      <div class="overlay error" role="alert">
+        <app-icon name="alert" [size]="34" />
+        <p class="message">{{ f.message }}</p>
+        <div class="actions">
+          @if (f.retryable) {
+            <button type="button" class="btn btn-primary" (click)="retry()">
+              <app-icon name="retry" [size]="18" /> Try again
+            </button>
+          }
+        </div>
+      </div>
+    } @else {
+      <!-- Re-keyed on retry so the iframe is rebuilt from scratch. -->
+      @for (n of [attempt()]; track n) {
+        <youtube-player
+          [videoId]="videoId()"
+          [startSeconds]="start"
+          [playerVars]="playerVars"
+          disablePlaceholder
+          (ready)="onReady()"
+          (stateChange)="onStateChange($event)"
+          (playbackRateChange)="onRateChange($event)"
+          (error)="onError($event)"
+        />
+      }
+      @if (!ready()) {
+        <div class="overlay loading" role="status">
+          <span class="spinner"></span>
+          <span class="visually-hidden">Loading video…</span>
+        </div>
+      }
+    }
+  </div>
+
+  <div class="controls" [class.inactive]="!usable()">
+    <app-seek-bar
+      [current]="currentTime()"
+      [duration]="shownDuration()"
+      [buffered]="buffered()"
+      [disabled]="!usable()"
+      (seek)="seekTo($event)"
+      (scrub)="onScrub($event)"
+    />
+
+    <div class="row">
+      <div class="group">
+        <button
+          type="button"
+          class="ctl main"
+          [attr.aria-label]="wantsPlay() ? 'Pause (k)' : 'Play (k)'"
+          [attr.title]="wantsPlay() ? 'Pause (k)' : 'Play (k)'"
+          [disabled]="!usable()"
+          (click)="togglePlay()"
+        >
+          @if (buffering()) {
+            <span class="spinner small" aria-hidden="true"></span>
+          } @else {
+            <app-icon [name]="wantsPlay() ? 'pause' : 'play'" [size]="22" />
+          }
+        </button>
+
+        <button type="button" class="ctl" aria-label="Back 10 seconds (j)" title="Back 10 seconds (j)" [disabled]="!usable()" (click)="seekBy(-10)">
+          <app-icon name="rewind-10" [size]="22" />
+        </button>
+        <button type="button" class="ctl" aria-label="Forward 10 seconds (l)" title="Forward 10 seconds (l)" [disabled]="!usable()" (click)="seekBy(10)">
+          <app-icon name="forward-10" [size]="22" />
+        </button>
+
+        <div class="volume">
+          <button
+            type="button"
+            class="ctl"
+            [attr.aria-label]="muted() ? 'Unmute (m)' : 'Mute (m)'"
+            [attr.title]="muted() ? 'Unmute (m)' : 'Mute (m)'"
+            [disabled]="!usable()"
+            (click)="toggleMute()"
+          >
+            <app-icon [name]="volumeIcon()" [size]="22" />
+          </button>
+          <input
+            type="range"
+            class="volume-slider"
+            min="0"
+            max="100"
+            step="1"
+            aria-label="Volume"
+            [value]="muted() ? 0 : volume()"
+            [style.--fill]="(muted() ? 0 : volume()) + '%'"
+            [disabled]="!usable()"
+            (input)="onVolumeInput($event)"
+          />
+        </div>
+
+        <span class="time" aria-label="Playback time">
+          {{ shownTime() | clock }} <span class="sep">/</span> {{ shownDuration() | clock }}
+        </span>
+      </div>
+
+      <div class="group">
+        <app-speed-menu [rate]="rate()" [rates]="rates" (rateChange)="setRate($event)" />
+
+        <button
+          type="button"
+          class="ctl hide-sm"
+          aria-label="Keyboard shortcuts (?)"
+          title="Keyboard shortcuts (?)"
+          [attr.aria-pressed]="showShortcuts()"
+          (click)="showShortcuts.set(!showShortcuts())"
+        >
+          <app-icon name="keyboard" [size]="22" />
+        </button>
+
+        <button
+          type="button"
+          class="ctl"
+          [attr.aria-label]="isFullscreen() ? 'Exit fullscreen (f)' : 'Fullscreen (f)'"
+          [attr.title]="isFullscreen() ? 'Exit fullscreen (f)' : 'Fullscreen (f)'"
+          (click)="toggleFullscreen()"
+        >
+          <app-icon [name]="isFullscreen() ? 'minimize' : 'maximize'" [size]="22" />
+        </button>
+      </div>
+    </div>
+
+    @if (showShortcuts()) {
+      <div class="shortcuts" role="dialog" aria-label="Keyboard shortcuts">
+        <dl>
+          <div><dt>Space / K</dt><dd>Play / pause</dd></div>
+          <div><dt>← / →</dt><dd>Back / forward 5 s</dd></div>
+          <div><dt>J / L</dt><dd>Back / forward 10 s</dd></div>
+          <div><dt>↑ / ↓</dt><dd>Volume</dd></div>
+          <div><dt>M</dt><dd>Mute</dd></div>
+          <div><dt>&lt; / &gt;</dt><dd>Slower / faster</dd></div>
+          <div><dt>0 – 9</dt><dd>Jump to 0 – 90 %</dd></div>
+          <div><dt>F</dt><dd>Fullscreen</dd></div>
+        </dl>
+        <button type="button" class="btn btn-ghost close" (click)="showShortcuts.set(false)">Close</button>
+      </div>
+    }
+  </div>
+</div>

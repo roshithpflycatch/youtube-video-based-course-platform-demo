@@ -1,0 +1,77 @@
+<nav class="sidebar card" aria-label="Course content">
+  <header class="head">
+    <a class="back" [routerLink]="['/courses', course().id]">
+      <app-icon name="chevron-left" [size]="16" /> Course overview
+    </a>
+    <h2 class="title">{{ course().title }}</h2>
+
+    <div class="progress">
+      <app-progress-bar [value]="percent()" label="Course progress" />
+      <p class="caption">
+        <strong>{{ percent() }}% complete</strong>
+        <span>{{ course().progress.completedLessons }} / {{ course().progress.totalLessons }} lessons</span>
+      </p>
+    </div>
+
+    @if (course().progress.completed) {
+      <p class="done-badge"><app-icon name="award" [size]="16" /> Course completed</p>
+    }
+  </header>
+
+  <div class="sections">
+    @for (section of course().sections; track section.id; let i = $index) {
+      <section class="section">
+        <h3>
+          <button
+            type="button"
+            class="toggle"
+            [attr.aria-expanded]="isOpen(section.id)"
+            [attr.aria-controls]="'section-' + section.id"
+            (click)="toggle(section.id)"
+          >
+            <span class="label">
+              <span class="name">Section {{ i + 1 }}: {{ section.title }}</span>
+              <span class="meta">
+                {{ completedIn(section) }}/{{ section.lessons.length }} · {{ durationOf(section) | duration }}
+              </span>
+            </span>
+            <app-icon [name]="isOpen(section.id) ? 'chevron-down' : 'chevron-right'" [size]="18" />
+          </button>
+        </h3>
+
+        @if (isOpen(section.id)) {
+          <ol class="lessons" [id]="'section-' + section.id">
+            @for (lesson of section.lessons; track lesson.id) {
+              <li>
+                <a
+                  class="row"
+                  [class.current]="lesson.id === currentLessonId()"
+                  [routerLink]="['/learn', course().id, 'lessons', lesson.id]"
+                  [attr.aria-current]="lesson.id === currentLessonId() ? 'true' : null"
+                >
+                  <span class="status" [attr.data-state]="stateOf(lesson)">
+                    @switch (stateOf(lesson)) {
+                      @case ('completed') {
+                        <app-icon name="check" [size]="14" />
+                      }
+                      @case ('current') {
+                        <app-icon name="play" [size]="12" />
+                      }
+                    }
+                  </span>
+                  <span class="text">
+                    <span class="lesson-title">{{ lesson.title }}</span>
+                    <span class="lesson-meta">
+                      <app-icon name="clock" [size]="12" /> {{ lesson.durationSeconds | clock }}
+                    </span>
+                    <span class="visually-hidden">{{ stateLabel(lesson) }}</span>
+                  </span>
+                </a>
+              </li>
+            }
+          </ol>
+        }
+      </section>
+    }
+  </div>
+</nav>

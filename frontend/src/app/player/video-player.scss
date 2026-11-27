@@ -1,0 +1,325 @@
+:host {
+  display: block;
+}
+
+.player {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--player-bg);
+  color: var(--player-fg);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  outline: none;
+
+  &.fullscreen {
+    border-radius: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  &.pseudo {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+  }
+}
+
+/* ---- Video area ---- */
+.stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000;
+
+  .fullscreen & {
+    flex: 1;
+    min-height: 0;
+    aspect-ratio: auto;
+  }
+
+  // The iframe fills the stage; its size is purely CSS so the player is fully responsive.
+  youtube-player {
+    position: absolute;
+    inset: 0;
+    display: block;
+  }
+
+  // The iframe is created by the YouTube API inside <youtube-player>, outside our view encapsulation.
+  ::ng-deep iframe {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+    border: 0;
+  }
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 20px;
+  text-align: center;
+
+  &.loading {
+    background: #000;
+    color: var(--player-muted);
+    pointer-events: none;
+  }
+
+  &.error {
+    background: radial-gradient(circle at 50% 30%, #1d2130, #0c0e14 70%);
+
+    app-icon {
+      color: #ffb4bd;
+    }
+  }
+
+  .message {
+    max-width: 460px;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+}
+
+/* ---- Control bar (sits below the video – never over it) ---- */
+.controls {
+  position: relative;
+  padding: 6px 12px 8px;
+
+  &.inactive {
+    opacity: 0.75;
+  }
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ctl {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--player-fg);
+  cursor: pointer;
+  transition: background-color 0.12s, color 0.12s;
+
+  &:hover:not(:disabled) {
+    background: rgb(255 255 255 / 14%);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--c-primary);
+    outline-offset: -2px;
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  &.main {
+    width: 44px;
+    height: 44px;
+    margin-right: 2px;
+    border-radius: 50%;
+    background: var(--c-primary);
+    color: var(--c-on-primary);
+
+    &:hover:not(:disabled) {
+      background: var(--c-primary-hover);
+    }
+  }
+}
+
+.spinner.small {
+  width: 18px;
+  height: 18px;
+  border-width: 2.5px;
+}
+
+.time {
+  margin-left: 8px;
+  color: var(--player-fg);
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+
+  .sep {
+    color: var(--player-muted);
+    margin: 0 2px;
+  }
+}
+
+/* ---- Volume ---- */
+.volume {
+  display: flex;
+  align-items: center;
+
+  .volume-slider {
+    width: 0;
+    opacity: 0;
+    margin: 0;
+    transition: width 0.18s, opacity 0.18s, margin 0.18s;
+  }
+
+  &:hover .volume-slider,
+  &:focus-within .volume-slider {
+    width: 84px;
+    margin: 0 8px 0 2px;
+    opacity: 1;
+  }
+}
+
+.volume-slider {
+  --fill: 100%;
+  height: 4px;
+  appearance: none;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--c-primary) var(--fill),
+    var(--player-track) var(--fill)
+  );
+  cursor: pointer;
+
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    border: 0;
+    background: #fff;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-primary) 55%, transparent);
+  }
+
+  &::-moz-range-thumb {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    border: 0;
+    background: #fff;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-primary) 55%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--c-primary);
+    outline-offset: 4px;
+  }
+}
+
+/* ---- Shortcut help ---- */
+.shortcuts {
+  position: absolute;
+  right: 12px;
+  bottom: calc(100% - 4px);
+  z-index: 6;
+  width: min(340px, calc(100% - 24px));
+  padding: 14px 16px;
+  border: 1px solid rgb(255 255 255 / 14%);
+  border-radius: 12px;
+  background: #171a24;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 55%);
+  font-size: 13.5px;
+
+  dl {
+    display: grid;
+    gap: 6px;
+    margin: 0 0 8px;
+  }
+
+  div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  dt {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  dd {
+    margin: 0;
+    color: var(--player-muted);
+  }
+
+  .close {
+    color: var(--player-fg);
+    min-height: 32px;
+    padding: 0 12px;
+  }
+}
+
+/* ---- Responsive ---- */
+@media (max-width: 640px) {
+  .controls {
+    padding: 4px 8px 6px;
+  }
+
+  .ctl {
+    width: 36px;
+    height: 36px;
+  }
+
+  .ctl.main {
+    width: 40px;
+    height: 40px;
+  }
+
+  .time {
+    margin-left: 4px;
+    font-size: 12.5px;
+  }
+
+  .hide-sm {
+    display: none;
+  }
+
+  // Phones control volume with hardware buttons; keep only the mute toggle.
+  .volume .volume-slider {
+    display: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .ctl {
+    width: 34px;
+  }
+}
+
+@media (hover: none) {
+  .volume .volume-slider {
+    display: none;
+  }
+}

@@ -1,0 +1,10 @@
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml
+
+# Local runtime data (H2 file database, logs)
+backend/data/
+*.log

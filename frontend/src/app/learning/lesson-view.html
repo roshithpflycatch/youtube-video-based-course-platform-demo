@@ -1,0 +1,161 @@
+@if (lesson(); as l) {
+  <article class="lesson">
+    <div class="player-slot">
+      @if (session(); as s) {
+        <!-- Keyed by lesson: a fresh player (and clean state) for every lesson. -->
+        @for (item of [s]; track item.lessonId) {
+          <app-video-player
+            [attr.data-lesson-id]="item.lessonId"
+            [videoId]="item.videoId"
+            [startAt]="item.startAt"
+            [autoplay]="item.autoplay"
+            [durationHint]="l.durationSeconds"
+            [lessonTitle]="l.title"
+            (playback)="onPlayback($event)"
+            (failed)="onPlayerFailed($event)"
+          />
+        }
+      } @else {
+        <div class="skeleton player-skeleton" aria-busy="true"></div>
+      }
+    </div>
+
+    @if (resumedAt() !== null) {
+      <p class="resume-note" role="status">
+        <app-icon name="clock" [size]="16" /> Resumed from {{ resumedAt() ?? 0 | clock }}
+      </p>
+    }
+
+    <!-- After the video ends: completion / up-next card (lives below the player, never over it) -->
+    @if (ended()) {
+      @if (completed()) {
+        @if (store.nextLesson(); as next) {
+          <section class="upnext card" role="status" aria-live="polite">
+            <div class="txt">
+              <p class="kicker"><app-icon name="check" [size]="16" /> Lesson completed</p>
+              <p class="next-title">Up next: <strong>{{ next.title }}</strong></p>
+              @if (countdown() !== null) {
+                <p class="muted">
+                  {{ prefs.autoAdvance() === 'play' ? 'Playing' : 'Loading' }} in {{ countdown() }}s…
+                </p>
+              }
+            </div>
+            <div class="btns">
+              @if (countdown() !== null) {
+                <button type="button" class="btn btn-outline" (click)="cancelCountdown()">Cancel</button>
+              }
+              <button type="button" class="btn btn-primary" (click)="goNext(prefs.autoAdvance() === 'play')">
+                Next lesson <app-icon name="arrow-right" [size]="18" />
+              </button>
+            </div>
+          </section>
+        }
+      } @else if (syncState() === 'saved') {
+        <section class="upnext hint card" role="status">
+          <div class="txt">
+            <p class="kicker warn"><app-icon name="alert" [size]="16" /> Not marked as completed</p>
+            <p class="muted">
+              Skipping ahead doesn't count. Watch more of this lesson and it will be marked as completed.
+            </p>
+          </div>
+          <div class="btns">
+            <button type="button" class="btn btn-outline" (click)="ended.set(false)">Dismiss</button>
+            @if (store.nextLesson(); as next) {
+              <a class="btn btn-primary" [routerLink]="['/learn', store.course()?.id, 'lessons', next.id]">
+                Next lesson <app-icon name="arrow-right" [size]="18" />
+              </a>
+            }
+          </div>
+        </section>
+      }
+    }
+
+    @if (store.courseCompleted() && !bannerDismissed()) {
+      <section class="finished card" role="status">
+        <span class="trophy"><app-icon name="award" [size]="28" /></span>
+        <div class="txt">
+          <h2>Course completed!</h2>
+          <p class="muted">
+            You finished every lesson in {{ store.course()?.title }}. Revisit any lesson from the outline any time.
+          </p>
+        </div>
+        <div class="btns">
+          <a class="btn btn-primary" routerLink="/courses">Browse more courses</a>
+          <button type="button" class="btn btn-ghost" (click)="bannerDismissed.set(true)">Dismiss</button>
+        </div>
+      </section>
+    }
+
+    <header class="head">
+      <div class="titles">
+        <p class="eyebrow">
+          {{ store.currentSection()?.title }} · Lesson {{ store.currentNumber() }} of {{ store.lessons().length }}
+        </p>
+        <h1>{{ l.title }}</h1>
+        <div class="chips">
+          @if (completed()) {
+            <span class="chip done"><app-icon name="check" [size]="14" /> Completed</span>
+          }
+          <span class="chip"><app-icon name="clock" [size]="14" /> {{ l.durationSeconds | duration }}</span>
+          @switch (syncState()) {
+            @case ('saved') {
+              <span class="chip subtle">Progress saved</span>
+            }
+            @case ('saving') {
+              <span class="chip subtle">Saving…</span>
+            }
+            @case ('offline') {
+              <span class="chip warn" role="status">
+                <app-icon name="wifi" [size]="14" /> Offline – progress will sync when you're back
+              </span>
+            }
+            @case ('error') {
+              <span class="chip bad" role="status">Couldn't save progress</span>
+            }
+          }
+        </div>
+      </div>
+
+      <nav class="pager" aria-label="Lesson navigation">
+        @if (store.previousLesson(); as prev) {
+          <a
+            class="btn btn-outline"
+            [routerLink]="['/learn', store.course()?.id, 'lessons', prev.id]"
+            [attr.title]="'Previous: ' + prev.title"
+          >
+            <app-icon name="arrow-left" [size]="18" /> <span class="lbl">Previous</span>
+          </a>
+        } @else {
+          <button type="button" class="btn btn-outline" disabled><app-icon name="arrow-left" [size]="18" /> <span class="lbl">Previous</span></button>
+        }
+
+        @if (store.nextLesson(); as next) {
+          <a
+            class="btn btn-primary"
+            [class.pulse]="completed()"
+            [routerLink]="['/learn', store.course()?.id, 'lessons', next.id]"
+            [attr.title]="'Next: ' + next.title"
+          >
+            <span class="lbl">Next lesson</span> <app-icon name="arrow-right" [size]="18" />
+          </a>
+        }
+      </nav>
+    </header>
+
+    <section class="about">
+      <h2>About this lesson</h2>
+      <p>{{ l.description }}</p>
+    </section>
+
+    <section class="prefs card">
+      <label for="auto-advance">When a lesson ends</label>
+      <select id="auto-advance" (change)="setAutoAdvance($event)">
+        @for (option of autoAdvanceOptions; track option.value) {
+          <option [value]="option.value" [selected]="prefs.autoAdvance() === option.value">
+            {{ option.label }}
+          </option>
+        }
+      </select>
+    </section>
+  </article>
+}

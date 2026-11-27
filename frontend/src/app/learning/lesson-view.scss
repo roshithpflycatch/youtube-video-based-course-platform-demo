@@ -1,0 +1,224 @@
+:host {
+  display: block;
+}
+
+.lesson {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.player-skeleton {
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius);
+}
+
+.resume-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  margin: -6px 0 -2px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--c-primary-soft);
+  color: var(--c-primary);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Up next / completion cards ---- */
+.upnext,
+.finished {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px 20px;
+  padding: 16px 20px;
+
+  .txt {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 220px;
+    flex: 1;
+  }
+
+  .btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+}
+
+.upnext {
+  border-color: color-mix(in srgb, var(--c-primary) 45%, var(--c-border));
+
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--c-success);
+    font-size: 13px;
+    font-weight: 700;
+
+    &.warn {
+      color: var(--c-warning);
+    }
+  }
+
+  .next-title {
+    font-size: 16px;
+  }
+
+  &.hint {
+    border-color: color-mix(in srgb, var(--c-warning) 40%, var(--c-border));
+    background: var(--c-warning-soft);
+  }
+}
+
+.finished {
+  border-color: color-mix(in srgb, var(--c-success) 50%, var(--c-border));
+  background: var(--c-success-soft);
+
+  .trophy {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--c-success);
+    color: #fff;
+  }
+
+  h2 {
+    font-size: 19px;
+  }
+}
+
+.muted {
+  color: var(--c-muted);
+  font-size: 14px;
+}
+
+/* ---- Title row ---- */
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px 24px;
+  flex-wrap: wrap;
+}
+
+.titles {
+  flex: 1;
+  min-width: min(100%, 320px);
+}
+
+.eyebrow {
+  margin-bottom: 4px;
+  color: var(--c-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+h1 {
+  font-size: clamp(21px, 2.6vw, 28px);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+
+  .chip.done {
+    background: var(--c-success-soft);
+    color: var(--c-success);
+  }
+
+  .chip.subtle {
+    background: transparent;
+    padding-inline: 4px;
+    font-weight: 500;
+  }
+
+  .chip.warn {
+    background: var(--c-warning-soft);
+    color: var(--c-warning);
+  }
+
+  .chip.bad {
+    background: var(--c-danger-soft);
+    color: var(--c-danger);
+  }
+}
+
+.pager {
+  display: flex;
+  gap: 10px;
+
+  .btn.pulse {
+    animation: pulse 1.6s ease-out 2;
+  }
+}
+
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--c-primary) 55%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 14px transparent;
+  }
+}
+
+.about {
+  padding-top: 6px;
+  border-top: 1px solid var(--c-border);
+
+  h2 {
+    margin: 14px 0 6px;
+    font-size: 16px;
+  }
+
+  p {
+    max-width: 75ch;
+    color: var(--c-muted);
+    line-height: 1.65;
+  }
+}
+
+.prefs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  padding: 12px 16px;
+  font-size: 14px;
+
+  label {
+    font-weight: 600;
+  }
+
+  select {
+    min-height: 38px;
+    padding: 0 12px;
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-sm);
+    background: var(--c-surface);
+    color: var(--c-text);
+    font: inherit;
+  }
+}
+
+@media (max-width: 640px) {
+  .pager {
+    width: 100%;
+
+    .btn {
+      flex: 1;
+    }
+  }
+}

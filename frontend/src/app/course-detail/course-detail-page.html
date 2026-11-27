@@ -1,0 +1,60 @@
+<div class="container page">
+  <a class="back" routerLink="/courses"><app-icon name="chevron-left" [size]="16" /> All courses</a>
+
+  @if (error(); as message) {
+    <div class="alert" role="alert">
+      <app-icon name="alert" [size]="18" />
+      <span>{{ message }}</span>
+      <button type="button" class="btn btn-outline retry" (click)="load()">Try again</button>
+    </div>
+  } @else if (course(); as c) {
+    <section class="hero card">
+      <div class="copy">
+        <h1>{{ c.title }}</h1>
+        <p class="lead">{{ c.description }}</p>
+        <p class="meta">
+          <span><app-icon name="list" [size]="16" /> {{ c.sections.length }} sections · {{ c.lessonCount }} lessons</span>
+          <span><app-icon name="clock" [size]="16" /> {{ c.totalDurationSeconds | duration }} of video</span>
+        </p>
+        <div class="cta">
+          @if (c.enrolled) {
+            <a class="btn btn-primary btn-lg" [routerLink]="['/learn', c.id]">
+              Continue learning <app-icon name="arrow-right" [size]="18" />
+            </a>
+          } @else {
+            <button type="button" class="btn btn-primary btn-lg" [disabled]="enrolling()" (click)="enroll(c)">
+              @if (enrolling()) {
+                <span class="spinner small"></span>
+              }
+              Enrol for free
+            </button>
+          }
+        </div>
+      </div>
+      @if (c.thumbnail) {
+        <img class="thumb" [src]="c.thumbnail" alt="" />
+      }
+    </section>
+
+    <section class="outline" aria-labelledby="outline-h">
+      <h2 id="outline-h">Course content</h2>
+      @for (section of c.sections; track section.id; let i = $index) {
+        <div class="card section">
+          <h3>Section {{ i + 1 }}: {{ section.title }}</h3>
+          <ol>
+            @for (lesson of section.lessons; track lesson.id) {
+              <li>
+                <span class="dot"><app-icon name="play" [size]="11" /></span>
+                <span class="name">{{ lesson.title }}</span>
+                <span class="time">{{ lesson.durationSeconds | clock }}</span>
+              </li>
+            }
+          </ol>
+        </div>
+      }
+    </section>
+  } @else {
+    <div class="skeleton hero-skel" aria-busy="true"></div>
+    <div class="skeleton block-skel"></div>
+  }
+</div>
